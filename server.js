@@ -423,8 +423,8 @@ async function validateReviewContent(request, response) {
     }
     const payload = JSON.parse(body || '{}');
     const review = typeof payload.review === 'string' ? payload.review.trim() : '';
-    if (review.length < 100 || review.length > 6000) {
-      sendJson(response, 400, { error: '독서록은 100자 이상 6,000자 이하로 작성해 주세요.' });
+    if (review.length < 150 || review.length > 6000) {
+      sendJson(response, 400, { error: '독서록은 150자 이상 6,000자 이하로 작성해 주세요.' });
       return;
     }
 

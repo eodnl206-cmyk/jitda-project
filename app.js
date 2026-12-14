@@ -25,7 +25,7 @@
     title: '책 제목을 적어 주세요.',
     author: '작가 이름을 적어 주세요.',
     publisher: '출판사 이름을 적어 주세요.',
-    review: '독서록을 100자 이상 적어 주세요.'
+    review: '독서록을 150자 이상 적어 주세요.'
   };
   let secondsLeft = SESSION_SECONDS;
   let timerStarted = false;
@@ -144,7 +144,7 @@
       const value = input.value.trim();
       const invalid = !value
         || (key === 'studentNumber' && (!/^\d+$/u.test(value) || Number(value) < 1 || Number(value) > MAX_STUDENT_NUMBER))
-        || (key === 'review' && value.length < 100);
+        || (key === 'review' && value.length < 150);
       field.classList.toggle('invalid', invalid);
       field.querySelector('.field-error').textContent = invalid ? errors[key] : '';
       if (invalid && !firstInvalid) firstInvalid = input;
@@ -876,7 +876,7 @@
       }
       const value = input.value.trim();
       const isValid = key === 'review'
-        ? value.length >= 100
+        ? value.length >= 150
         : key === 'studentNumber'
           ? /^\d+$/u.test(value) && Number(value) >= 1 && Number(value) <= MAX_STUDENT_NUMBER
           : value.length > 0;
@@ -911,8 +911,8 @@
       document.querySelector('#revisedReview').focus();
       return;
     }
-    if (revised.length < 100) {
-      document.querySelector('#revisionGuard').textContent = `고친 독서록이 ${revised.length}자예요. 100자 이상으로 내용을 보완해 주세요.`;
+    if (revised.length < 150) {
+      document.querySelector('#revisionGuard').textContent = `고친 독서록이 ${revised.length}자예요. 150자 이상으로 내용을 보완해 주세요.`;
       document.querySelector('#revisedReview').focus();
       return;
     }
