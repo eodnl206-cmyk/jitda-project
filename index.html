@@ -76,7 +76,19 @@
               <div class="field" data-field="title"><label for="bookTitle">책 제목 <span class="required">*</span></label><input id="bookTitle" name="title" placeholder="예: 마당을 나온 암탉" autocomplete="off" /><span class="field-error" aria-live="polite"></span></div>
               <div class="field" data-field="author"><label for="bookAuthor">작가 <span class="required">*</span></label><input id="bookAuthor" name="author" placeholder="작가 이름을 적어 주세요" autocomplete="off" /><span class="field-error" aria-live="polite"></span></div>
               <div class="field full" data-field="publisher"><label for="bookPublisher">출판사 <span class="required">*</span></label><input id="bookPublisher" name="publisher" placeholder="출판사 이름을 적어 주세요" autocomplete="off" /><span class="field-error" aria-live="polite"></span></div>
-              <div class="field full" data-field="review"><label for="bookReview">나의 독서록 <span class="required">*</span></label><div class="textarea-wrap"><textarea id="bookReview" name="review" rows="7" aria-describedby="reviewHint" placeholder="어떤 내용이 기억에 남았나요? 그렇게 생각한 까닭도 함께 적어 보세요."></textarea><span class="count"><span id="charCount">0</span> / 150자</span></div><span class="field-hint" id="reviewHint">독서록은 150자 이상 적어 주세요.</span><span class="field-error" aria-live="polite"></span></div>
+              <div class="field full" data-field="review">
+                <div class="review-label-row"><label for="bookReview">나의 독서록 <span class="required">*</span></label><button class="review-help-button" id="openReviewHelp" type="button" aria-expanded="false" aria-controls="reviewHelpPanel"><span aria-hidden="true">?</span> 도움이 필요해요</button></div>
+                <div class="review-help-panel" id="reviewHelpPanel" hidden>
+                  <div class="review-help-top"><span class="section-kicker">WRITING GUIDE</span><span id="reviewHelpProgress">1 / 4</span></div>
+                  <div class="review-help-track" aria-hidden="true"><span id="reviewHelpTrack"></span></div>
+                  <h3 id="reviewHelpTitle"></h3>
+                  <p id="reviewHelpQuestion"></p>
+                  <div class="review-help-starter"><span>생각을 시작하는 말</span><p id="reviewHelpStarter"></p></div>
+                  <div class="review-help-actions"><button class="button text-button" id="reviewHelpBack" type="button">← 이전</button><button class="button primary" id="reviewHelpNext" type="button">다음 생각 <span aria-hidden="true">→</span></button></div>
+                  <p class="review-help-reminder">힌트예요. 문장 전체를 복사하기보다 내 생각으로 바꾸어 써 보세요.</p>
+                </div>
+                <div class="textarea-wrap"><textarea id="bookReview" name="review" rows="7" aria-describedby="reviewHint" placeholder="어떤 내용이 기억에 남았나요? 그렇게 생각한 까닭도 함께 적어 보세요."></textarea><span class="count"><span id="charCount">0</span> / 150자</span></div><span class="field-hint" id="reviewHint">독서록은 150자 이상 적어 주세요.</span><span class="field-error" aria-live="polite"></span>
+              </div>
             </div>
             <div class="form-message" id="formMessage" role="status" aria-live="polite"></div>
             <div class="book-check" id="bookCheck" hidden>

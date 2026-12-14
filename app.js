@@ -48,6 +48,30 @@
     { title: '느낌과 생각', prompt: '책을 다 읽고 어떤 기분이 들었나요? 책이 전하고 싶은 생각은 무엇이라고 느꼈나요?' }
   ];
 
+  const reviewHelpSteps = [
+    {
+      title: '1. 이 책을 읽고 느낀 점',
+      question: '책을 다 읽은 뒤 어떤 기분이나 생각이 들었나요? 가장 먼저 떠오른 느낌을 골라 보세요.',
+      starter: '“나는 이 책을 읽고 ______한 기분이 들었다.”'
+    },
+    {
+      title: '2. 그렇게 느낀 이유와 책 속 장면',
+      question: '그 느낌이 든 까닭은 무엇인가요? 그렇게 생각하게 된 인물이나 장면을 떠올려 설명해 보세요.',
+      starter: '“왜냐하면 ______ 장면에서 ______한 일이 있었기 때문이다.”'
+    },
+    {
+      title: '3. 나의 경험이나 내가 할 행동',
+      question: '책 속 상황과 비슷한 경험이 있나요? 없다면 내가 그 인물과 같은 상황에 놓였을 때 어떻게 할지 생각해 보세요.',
+      starter: '“나도 ______한 경험이 있다.” 또는 “내가 그 인물이라면 ______했을 것 같다.”'
+    },
+    {
+      title: '4. 앞으로의 나의 다짐',
+      question: '이 책을 읽고 배운 점이나 느낀 점을 앞으로 생활에서 어떻게 실천하고 싶나요?',
+      starter: '“앞으로 나는 ______하기로 다짐했다.”'
+    }
+  ];
+  let reviewHelpIndex = 0;
+
   const setScreen = (id) => {
     if (ended) return;
     screens.forEach((screen) => {
@@ -72,6 +96,50 @@
     setScreen('screen3');
     showQuestion();
   }
+
+  function renderReviewHelp() {
+    const step = reviewHelpSteps[reviewHelpIndex];
+    document.querySelector('#reviewHelpProgress').textContent = `${reviewHelpIndex + 1} / ${reviewHelpSteps.length}`;
+    document.querySelector('#reviewHelpTrack').style.width = `${((reviewHelpIndex + 1) / reviewHelpSteps.length) * 100}%`;
+    document.querySelector('#reviewHelpTitle').textContent = step.title;
+    document.querySelector('#reviewHelpQuestion').textContent = step.question;
+    document.querySelector('#reviewHelpStarter').textContent = step.starter;
+    const back = document.querySelector('#reviewHelpBack');
+    back.disabled = reviewHelpIndex === 0;
+    const next = document.querySelector('#reviewHelpNext');
+    next.innerHTML = reviewHelpIndex === reviewHelpSteps.length - 1
+      ? '독서록에 써 볼게요 <span aria-hidden="true">✓</span>'
+      : '다음 생각 <span aria-hidden="true">→</span>';
+  }
+
+  document.querySelector('#openReviewHelp').addEventListener('click', () => {
+    const panel = document.querySelector('#reviewHelpPanel');
+    const willOpen = panel.hidden;
+    panel.hidden = !willOpen;
+    document.querySelector('#openReviewHelp').setAttribute('aria-expanded', String(willOpen));
+    if (willOpen) {
+      reviewHelpIndex = 0;
+      renderReviewHelp();
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
+
+  document.querySelector('#reviewHelpBack').addEventListener('click', () => {
+    if (reviewHelpIndex === 0) return;
+    reviewHelpIndex -= 1;
+    renderReviewHelp();
+  });
+
+  document.querySelector('#reviewHelpNext').addEventListener('click', () => {
+    if (reviewHelpIndex < reviewHelpSteps.length - 1) {
+      reviewHelpIndex += 1;
+      renderReviewHelp();
+      return;
+    }
+    document.querySelector('#reviewHelpPanel').hidden = true;
+    document.querySelector('#openReviewHelp').setAttribute('aria-expanded', 'false');
+    document.querySelector('#bookReview').focus();
+  });
 
   function renderTimer() {
     const minutes = Math.floor(secondsLeft / 60).toString().padStart(2, '0');

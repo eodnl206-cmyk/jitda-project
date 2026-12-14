@@ -55,6 +55,24 @@ body{margin:0;min-width:320px;background:radial-gradient(ellipse at 12% 16%,rgba
 .field{min-width:0;transition:background .2s,box-shadow .2s}
 .field.full{grid-column:1/-1}
 .field label,.revision-box label{display:block;margin-bottom:7px;font-size:12px;font-weight:700;color:#48534a}
+.review-label-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}
+.review-label-row label{margin:0;font-size:12px;font-weight:700;color:#48534a}
+.review-help-button{min-height:36px;padding:0 11px;border:1px solid #d9e2d3;border-radius:7px;background:#f6f9f3;color:#496449;font:600 11px var(--sans);cursor:pointer;transition:background .18s,border-color .18s}
+.review-help-button:hover,.review-help-button[aria-expanded="true"]{border-color:#9bb293;background:#edf4e9}
+.review-help-button>span{display:inline-grid;place-items:center;width:17px;height:17px;margin-right:4px;border-radius:50%;background:#e1eadb;font:700 11px 'DM Sans',sans-serif}
+.review-help-panel{margin:0 0 12px;padding:16px;border:1px solid #dce5d6;border-radius:9px;background:#f8faf5;animation:appear .2s ease both}
+.review-help-top{display:flex;align-items:center;justify-content:space-between;color:#788271;font-size:10px;font-weight:700}
+.review-help-track{height:4px;margin:8px 0 14px;border-radius:5px;background:#e6ebdf;overflow:hidden}
+.review-help-track span{display:block;width:25%;height:100%;border-radius:5px;background:#799473;transition:width .25s ease}
+.review-help-panel h3{margin:0 0 6px;color:#344838;font-size:15px;letter-spacing:-.02em}
+.review-help-panel>p{margin:0;color:#677066;font-size:12px;line-height:1.7}
+.review-help-starter{margin-top:11px;padding:10px 12px;border-left:3px solid #b3c4a6;border-radius:0 6px 6px 0;background:#fff}
+.review-help-starter span{display:block;color:#809076;font-size:9px;font-weight:700}
+.review-help-starter p{margin:4px 0 0;color:#4f5e4c;font-size:12px;line-height:1.7}
+.review-help-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.review-help-actions .button{min-height:38px}
+.review-help-actions .button:disabled{opacity:.4;cursor:not-allowed}
+.review-help-reminder{margin-top:8px!important;color:#92978e!important;font-size:10px!important}
 .required{color:#c16b57}
 .field input,.field textarea,.revision-box textarea,.chat-form textarea,.summary-panel textarea{display:block;width:100%;border:1px solid #e4e5dd;border-radius:7px;padding:12px 13px;color:var(--ink);background:#fff;font:400 13px/1.65 var(--sans);outline:none;transition:border-color .2s,box-shadow .2s}
 .field input{height:45px}
