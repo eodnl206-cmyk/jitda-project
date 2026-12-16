@@ -44,6 +44,31 @@ function sendJson(response, statusCode, payload) {
   response.end(JSON.stringify(payload));
 }
 
+async function readRequestBody(request, maxBytes, response, tooLongMessage) {
+  let body = '';
+  if (request.body !== undefined) {
+    body = typeof request.body === 'string'
+      ? request.body
+      : Buffer.isBuffer(request.body)
+        ? request.body.toString('utf8')
+        : JSON.stringify(request.body || {});
+    if (Buffer.byteLength(body, 'utf8') > maxBytes) {
+      sendJson(response, 413, { error: tooLongMessage });
+      return null;
+    }
+    return body;
+  }
+
+  for await (const chunk of request) {
+    body += chunk;
+    if (Buffer.byteLength(body, 'utf8') > maxBytes) {
+      sendJson(response, 413, { error: tooLongMessage });
+      return null;
+    }
+  }
+  return body;
+}
+
 async function createFlowChoices(apiKey, title, review, issue) {
   const repeatedParts = String(issue.exactText || '').split(/(?<=[.!?。])\s*/u).map((part) => part.trim()).filter(Boolean);
   const repeatedSentence = repeatedParts.find((part, index) => repeatedParts.slice(0, index).some((previous) => previous === part));
@@ -211,15 +236,9 @@ async function proofreadReview(request, response) {
     return;
   }
 
-  let body = '';
   try {
-    for await (const chunk of request) {
-      body += chunk;
-      if (body.length > 24000) {
-        sendJson(response, 413, { error: '독서록이 너무 길어요.' });
-        return;
-      }
-    }
+    const body = await readRequestBody(request, 24000, response, '독서록이 너무 길어요.');
+    if (body === null) return;
     const payload = JSON.parse(body || '{}');
     const review = typeof payload.review === 'string' ? payload.review.trim() : '';
     if (review.length < 1 || review.length > 6000) {
@@ -326,15 +345,9 @@ async function generateStorySummary(request, response) {
     return;
   }
 
-  let body = '';
   try {
-    for await (const chunk of request) {
-      body += chunk;
-      if (body.length > 12000) {
-        sendJson(response, 413, { error: '답변 내용이 너무 길어요.' });
-        return;
-      }
-    }
+    const body = await readRequestBody(request, 12000, response, '답변 내용이 너무 길어요.');
+    if (body === null) return;
     const payload = JSON.parse(body || '{}');
     const title = typeof payload.title === 'string' ? payload.title.trim().slice(0, 200) : '';
     const answers = Array.isArray(payload.answers)
@@ -412,15 +425,9 @@ async function validateReviewContent(request, response) {
     return;
   }
 
-  let body = '';
   try {
-    for await (const chunk of request) {
-      body += chunk;
-      if (body.length > 16000) {
-        sendJson(response, 413, { error: '독서록이 너무 길어요.' });
-        return;
-      }
-    }
+    const body = await readRequestBody(request, 16000, response, '독서록이 너무 길어요.');
+    if (body === null) return;
     const payload = JSON.parse(body || '{}');
     const review = typeof payload.review === 'string' ? payload.review.trim() : '';
     if (review.length < 150 || review.length > 6000) {
@@ -491,15 +498,9 @@ async function validateReviewContent(request, response) {
 }
 
 async function submitDocument(request, response) {
-  let body = '';
   try {
-    for await (const chunk of request) {
-      body += chunk;
-      if (body.length > 30000) {
-        sendJson(response, 413, { error: '제출 내용이 너무 길어요.' });
-        return;
-      }
-    }
+    const body = await readRequestBody(request, 30000, response, '제출 내용이 너무 길어요.');
+    if (body === null) return;
     const requestData = JSON.parse(body || '{}');
     const endpoint = new URL(String(requestData.endpoint || ''));
     if (endpoint.protocol !== 'https:' || endpoint.hostname !== 'script.google.com' || !/^\/macros\/s\/[A-Za-z0-9_-]+\/exec\/?$/u.test(endpoint.pathname)) {
@@ -614,7 +615,7 @@ async function submitDocument(request, response) {
   }
 }
 
-const server = http.createServer(async (request, response) => {
+const handler = async (request, response) => {
   const requestUrl = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
   if (requestUrl.pathname === '/api/books' && request.method === 'GET') {
     await searchBooks(requestUrl, response);
@@ -672,8 +673,13 @@ const server = http.createServer(async (request, response) => {
     }
     fs.createReadStream(filePath).pipe(response);
   });
-});
+};
 
-server.listen(port, '0.0.0.0', () => {
-  console.log(`Book journal server listening on ${port}`);
-});
+if (require.main === module) {
+  const server = http.createServer(handler);
+  server.listen(port, '0.0.0.0', () => {
+    console.log(`Book journal server listening on ${port}`);
+  });
+}
+
+module.exports = handler;
